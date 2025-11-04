@@ -1,12 +1,25 @@
-export default {
-  async fetch(req) {
-    const url = new URL(req.url);
-    const q = url.searchParams.get("q");
-    if(!q) return new Response("no query", {status:400});
-    const html = await fetch("https://www.youtube.com/results?search_query="+encodeURIComponent(q)).then(r=>r.text());
-    const m = html.match(/"videoId":"(.*?)"/);
-    return new Response(m?m[1]:"", {
-      headers: {"Access-Control-Allow-Origin":"*","Content-Type":"text/plain"}
-    });
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>YouTube Trailer Proxy</title>
+</head>
+<body>
+<script>
+(async()=>{
+  const p=new URL(location.href).searchParams;
+  const q=p.get("q");
+  if(!q){document.body.innerText="no query";return;}
+  try{
+    const r=await fetch("https://www.youtube.com/results?search_query="+encodeURIComponent(q));
+    const h=await r.text();
+    const m=h.match(/"videoId":"(.*?)"/);
+    if(m){document.write(m[1]);}
+    else{document.body.innerText="not found";}
+  }catch(e){
+    document.body.innerText="error";
   }
-};
+})();
+</script>
+</body>
+</html>
