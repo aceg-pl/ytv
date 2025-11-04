@@ -1,0 +1,12 @@
+export default {
+  async fetch(req) {
+    const url = new URL(req.url);
+    const q = url.searchParams.get("q");
+    if(!q) return new Response("no query", {status:400});
+    const html = await fetch("https://www.youtube.com/results?search_query="+encodeURIComponent(q)).then(r=>r.text());
+    const m = html.match(/"videoId":"(.*?)"/);
+    return new Response(m?m[1]:"", {
+      headers: {"Access-Control-Allow-Origin":"*","Content-Type":"text/plain"}
+    });
+  }
+};
